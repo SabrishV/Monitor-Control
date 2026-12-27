@@ -547,12 +547,18 @@ impl<'a> Panel<'a> {
         };
         let mut remove = None;
         let count = self.draft.len();
+        // Fixed widths for the input picker and the remove button, so every row
+        // lines up; the name field gets the rest.
+        const PORT_WIDTH: f32 = 100.0;
+        const REMOVE_SIZE: f32 = 26.0;
         for (i, device) in self.draft.iter_mut().enumerate() {
             ui.horizontal(|ui| {
+                let gap = ui.spacing().item_spacing.x;
+                let name_width = ui.available_width() - PORT_WIDTH - REMOVE_SIZE - 2.0 * gap;
                 let name = egui::TextEdit::singleline(&mut device.name)
                     .hint_text(port_name(device.code))
                     .char_limit(MAX_NAME_LEN)
-                    .desired_width(132.0);
+                    .desired_width(name_width);
                 if ui.add(name).changed() {
                     device.name = clean_name(&device.name);
                     changed = true;
@@ -561,16 +567,20 @@ impl<'a> Panel<'a> {
                 if !options.contains(&device.code) {
                     options.push(device.code);
                 }
+                // The short name ("DP 1") keeps the picker the same width on every
+                // row; the list itself shows the full names.
                 egui::ComboBox::from_id_salt(("device-input", i))
-                    .width(100.0)
-                    .selected_text(port_name(device.code))
+                    .width(PORT_WIDTH)
+                    .selected_text(port_short(device.code))
                     .show_ui(ui, |ui| {
                         for code in options {
                             changed |= ui.selectable_value(&mut device.code, code, port_name(code)).changed();
                         }
                     });
                 let response = ui
-                    .add_enabled_ui(count > 1, |ui| icon_button(ui, vec2(26.0, 26.0), false, paint_cross))
+                    .add_enabled_ui(count > 1, |ui| {
+                        icon_button(ui, Vec2::splat(REMOVE_SIZE), false, paint_cross)
+                    })
                     .inner
                     .on_hover_text("Remove this device")
                     .on_disabled_hover_text("Keep at least one device");
