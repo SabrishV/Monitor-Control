@@ -2,7 +2,7 @@
 
 All notable changes to Sab's Monitor Control, newest first.
 
-## [Unreleased]
+## [0.5.1] - 2026-12-27
 
 ### Added
 
