@@ -1,0 +1,8 @@
+# Build output
+/target/
+
+# Built apps and local test files (attach builds to a GitHub Release instead)
+/dist/
+
+# Each computer's own device names, saved next to the app
+sabs-monitor-control.conf
