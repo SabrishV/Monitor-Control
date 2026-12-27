@@ -301,8 +301,29 @@ impl<'a> Panel<'a> {
 
     fn header(&mut self, ui: &mut egui::Ui, st: &Status) {
         ui.horizontal(|ui| {
-            ui.add(egui::Image::new((self.icon.id(), vec2(32.0, 32.0))));
+            // The app icon, swapped for a spinner while the monitor is being read or
+            // written. (In its own slot, so it doesn't take room from the name.)
+            let icon_size = vec2(32.0, 32.0);
+            if st.busy || st.conn == Conn::Searching {
+                ui.add_sized(icon_size, egui::Spinner::new().size(18.0));
+            } else {
+                ui.add(egui::Image::new((self.icon.id(), icon_size)));
+            }
+            // Keep room on the right for the buttons, so a long name never runs
+            // underneath them.
+            let gap = ui.spacing().item_spacing.x;
+            let buttons = match st.conn {
+                Conn::Connected => 2.0 * (32.0 + gap), // power and gear
+                Conn::NotFound => {
+                    let font = TextStyle::Button.resolve(ui.style());
+                    let retry = ui.fonts_mut(|f| f.layout_no_wrap("Retry".into(), font, Color32::PLACEHOLDER));
+                    32.0 + gap + retry.size().x + 2.0 * ui.spacing().button_padding.x + gap
+                }
+                Conn::Searching => 32.0 + gap, // gear
+            };
+            let text_width = (ui.available_width() - buttons).max(40.0);
             ui.vertical(|ui| {
+                ui.set_max_width(text_width);
                 ui.spacing_mut().item_spacing.y = 2.0;
                 let (title, subtitle) = match st.conn {
                     Conn::Searching => ("Looking for monitor…".to_owned(), String::new()),
@@ -321,9 +342,10 @@ impl<'a> Panel<'a> {
                         (self.monitor_name(st), showing)
                     }
                 };
-                ui.label(RichText::new(title).strong().size(16.0));
+                // Too long to fit: cut short with "…" (hovering shows the full text).
+                ui.add(egui::Label::new(RichText::new(title).strong().size(16.0)).truncate());
                 if !subtitle.is_empty() {
-                    ui.label(RichText::new(subtitle).small().weak());
+                    ui.add(egui::Label::new(RichText::new(subtitle).small().weak()).truncate());
                 }
             });
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -344,9 +366,7 @@ impl<'a> Panel<'a> {
                         self.open_devices(st);
                     }
                 }
-                if st.busy || st.conn == Conn::Searching {
-                    ui.add(egui::Spinner::new().size(16.0));
-                } else if st.conn == Conn::NotFound && ui.button("Retry").clicked() {
+                if st.conn == Conn::NotFound && ui.button("Retry").clicked() {
                     self.worker.send(Cmd::Refresh);
                 }
             });

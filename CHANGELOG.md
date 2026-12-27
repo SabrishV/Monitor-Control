@@ -2,7 +2,7 @@
 
 All notable changes to Sab's Monitor Control, newest first.
 
-## [Unreleased]
+## [0.5.1] - 2026-12-27
 
 ### Added
 
@@ -10,6 +10,10 @@ All notable changes to Sab's Monitor Control, newest first.
 
 ### Fixed
 
+- **Long names no longer run under the panel's buttons.** A long monitor or device name (for
+  example "Showing My Work Laptop 2024 (HDMI 2)") ran underneath the gear and power buttons at the
+  top of the panel. Text that doesn't fit now ends in "…", and hovering it shows the full text.
+  The busy spinner now takes the icon's place instead of using up room next to the name.
 - **Monitor and devices page: every row lines up, including DisplayPort devices.** The input picker
   used to grow to fit "DisplayPort 1", which pushed that row's remove button out past the edge of
   the panel. The picker now shows the short name ("DP 1"), like the device buttons do, and the
