@@ -2,6 +2,19 @@
 
 All notable changes to Sab's Monitor Control, newest first.
 
+## [Unreleased]
+
+### Added
+
+- MIT license.
+
+### Fixed
+
+- **Monitor and devices page: every row lines up, including DisplayPort devices.** The input picker
+  used to grow to fit "DisplayPort 1", which pushed that row's remove button out past the edge of
+  the panel. The picker now shows the short name ("DP 1"), like the device buttons do, and the
+  name box takes the rest of the row, so longer names fit too.
+
 ## [0.5.0] - 2026-12-12
 
 ### Added

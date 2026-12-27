@@ -3,6 +3,8 @@ name = "sabs-monitor-control"
 version = "0.5.0"
 edition = "2024"
 authors = ["Sab"]
+license = "MIT"
+repository = "https://github.com/SabrishV/Monitor-Control"
 description = "Sab's Monitor Control: brightness, speakers, power and input switching for an external monitor over DDC/CI"
 
 [dependencies]
